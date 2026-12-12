@@ -1,4 +1,5 @@
 (()=>{'use strict';
+const refreshCss=document.createElement('link');refreshCss.rel='stylesheet';refreshCss.href='/tools/assets/css/ruvs-refresh.css';document.head.appendChild(refreshCss);
 const root=document.documentElement,themeButton=document.querySelector('#theme-toggle');
 let theme='light';try{theme=localStorage.getItem('ruvs-theme')||'light'}catch{}
 root.dataset.theme=theme;
