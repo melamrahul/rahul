@@ -18,3 +18,11 @@
 .audio-recorder-controls button:disabled{opacity:.45;cursor:not-allowed}
 @keyframes audio-pulse{50%{box-shadow:0 0 0 9px #d9302510}}
 @media(max-width:600px){.audio-options,.audio-metadata-grid{grid-template-columns:1fr}.audio-recorder-time{font-size:34px}}
+
+.audio-split-results{display:grid;gap:9px;margin-top:12px}
+.audio-split-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}
+.audio-split-row span{color:var(--text);font-size:13px;font-weight:600}
+.audio-split-row a{flex:none;padding:8px 13px;font-size:12px}
+.audio-options input[type=range]{min-height:24px}
+.audio-options input[type=number]{font-variant-numeric:tabular-nums}
+@media(max-width:520px){.audio-split-row{align-items:flex-start;flex-direction:column}.audio-split-row a{width:100%}}
