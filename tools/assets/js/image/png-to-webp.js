@@ -1,1 +1,0 @@
-(()=>{'use strict';const slug="png-to-webp",note="Converts PNG images to WebP.";function render(tool,root){const box=document.createElement('div');box.className='image-tool-note image-tool-note-png-to-webp';const p=document.createElement('p');p.textContent=note;box.append(p);root.append(box)}window.RUVSImageTools=window.RUVSImageTools||{};window.RUVSImageTools[slug]={render}})();
