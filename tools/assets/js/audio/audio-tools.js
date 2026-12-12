@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const SUPPORTED=new Set(['audio-converter','audio-compressor','audio-cutter','audio-merger','audio-speed-changer','audio-volume-changer','audio-to-wav','audio-metadata-viewer','audio-waveform-generator','audio-recorder','audio-trimmer','audio-splitter','audio-reverser','audio-pitch-changer','audio-equalizer','audio-noise-reducer','audio-fade-in-out','audio-normalizer','audio-silence-remover','audio-loop-maker']);
+const SUPPORTED=new Set(['audio-converter','audio-compressor','audio-cutter','audio-merger','audio-speed-changer','audio-volume-changer','audio-to-wav','audio-metadata-viewer','audio-waveform-generator','audio-recorder','audio-trimmer','audio-splitter','audio-reverser','audio-pitch-changer','audio-equalizer','audio-noise-reducer','audio-fade-in-out','audio-normalizer','audio-silence-remover','audio-loop-maker','audio-extractor','audio-channel-converter','stereo-to-mono-converter','mono-to-stereo-converter','audio-visualizer','audio-frequency-analyzer','audio-spectrum-analyzer','audio-joiner','audio-metadata-editor','audio-to-base64']);
 const $=(root,sel)=>sel?root.querySelector(sel):document.querySelector(root),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let activeRecorder=null,activeStream=null,recordedChunks=[],recordingTimer=null,recordingStarted=0;
 function supports(slug){return SUPPORTED.has(slug)}
@@ -8,7 +8,7 @@ function fileInput(multiple=false){return '<label class="field-label">Choose aud
 function render(tool,container,api){
  const id=tool.slug;
  if(id==='audio-recorder'){container.innerHTML='<div class="audio-recorder-panel"><div class="audio-recorder-indicator" id="audio-rec-indicator"><span></span> Ready to record</div><div class="audio-recorder-time" id="audio-rec-time">00:00</div><div class="audio-recorder-controls"><button class="primary-btn" type="button" id="audio-rec-start">Start recording</button><button class="secondary-btn" type="button" id="audio-rec-stop" disabled>Stop recording</button></div><p class="audio-help">Your browser will ask for microphone permission. Recording stays on this device and is not uploaded to RUVS.</p></div>';bindRecorder(api);return}
- let html=fileInput(id==='audio-merger');
+ let html=fileInput(id==='audio-merger'||id==='audio-joiner');
  if(id==='audio-converter'){const opts=mimeOptions();html+='<div class="audio-options"><label>Output format<select id="audio-format"><option value="wav">WAV · PCM</option>'+opts.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('')+'</select></label></div><p class="audio-help">WAV is available as an uncompressed output. Compressed formats appear when the browser supports them.</p>'}
  else if(id==='audio-compressor'){const opts=mimeOptions();html+='<div class="audio-options"><label>Compressed format<select id="audio-format">'+opts.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('')+'</select></label><label>Target bitrate<select id="audio-bitrate"><option value="48000">48 kbps · smaller file</option><option value="64000">64 kbps</option><option value="96000" selected>96 kbps · balanced</option><option value="128000">128 kbps</option><option value="192000">192 kbps · higher quality</option></select></label></div><p class="audio-help">'+(opts.length?'Uses an available Opus encoder. Output quality and size depend on source material and browser encoding.':'Compressed audio encoding is not supported by this browser. WAV conversion remains available in Audio Converter.')+'</p>'}
  else if(id==='audio-cutter')html+='<div class="audio-options"><label>Start time (seconds)<input id="audio-start" type="number" min="0" step="0.01" value="0"></label><label>End time (seconds)<input id="audio-end" type="number" min="0" step="0.01" placeholder="End of audio"></label></div><p class="audio-help">Enter the section to keep. The exported clip is WAV audio.</p>';
@@ -28,6 +28,16 @@ function render(tool,container,api){
  else if(id==='audio-normalizer')html+='<div class="audio-options"><label>Target peak (dBFS)<output id="audio-target-value">−1 dBFS</output><input id="audio-target" type="range" min="-12" max="-0.1" value="-1" step="0.1"></label></div><p class="audio-help">Adjust the overall gain so the strongest peak reaches the selected level without clipping.</p>';
  else if(id==='audio-silence-remover')html+='<div class="audio-options"><label>Silence threshold (dB)<output id="audio-silence-threshold-value">−45 dB</output><input id="audio-silence-threshold" type="range" min="-65" max="-20" value="-45"></label><label>Minimum silence to remove (seconds)<input id="audio-silence-min" type="number" min="0.1" max="10" step="0.1" value="0.5"></label></div><p class="audio-help">Detects quiet sections and removes those lasting at least the selected duration. Short pauses are retained.</p>';
  else if(id==='audio-loop-maker')html+='<div class="audio-options"><label>Number of repetitions<input id="audio-loop-count" type="number" min="2" max="50" value="3"></label><label>Gap between repetitions (milliseconds)<input id="audio-loop-gap" type="number" min="0" max="5000" value="0" step="10"></label></div><p class="audio-help">Repeat the complete audio sequence and optionally insert a short gap between each repetition.</p>';
+ else if(id==='audio-extractor')html='<label class="field-label">Choose a video file<input class="file-input" id="audio-video-file" type="file" accept="video/*,.mp4,.webm,.mov,.mkv"></label><p class="audio-help">Extract the audio track from a video. The video format must be playable by your browser. Export uses a supported WebM/OGG audio encoder.</p>';
+ else if(id==='audio-channel-converter')html+='<div class="audio-options"><label>Output channel layout<select id="audio-channel-count"><option value="1">Mono · 1 channel</option><option value="2" selected>Stereo · 2 channels</option></select></label></div><p class="audio-help">Convert supported audio into mono or stereo. Mono downmix averages the source channels; stereo upmix duplicates mono when needed.</p>';
+ else if(id==='stereo-to-mono-converter')html+='<p class="audio-help">Combine the left and right channels into one mono channel by averaging them.</p>';
+ else if(id==='mono-to-stereo-converter')html+='<p class="audio-help">Duplicate a mono channel into left and right stereo channels.</p>';
+ else if(id==='audio-visualizer')html+='<p class="audio-help">Play your audio with a live animated frequency display. Use the snapshot button to save the current visualization as a PNG.</p>';
+ else if(id==='audio-frequency-analyzer')html+='<div class="audio-options"><label>Maximum peaks to report<select id="audio-frequency-count"><option value="5">5 peaks</option><option value="10" selected>10 peaks</option><option value="15">15 peaks</option><option value="20">20 peaks</option></select></label></div><p class="audio-help">Find the strongest frequency peaks in a sample of the audio. Results are approximate and depend on the selected file.</p>';
+ else if(id==='audio-spectrum-analyzer')html+='<div class="audio-options"><label>Chart width<input id="audio-spectrum-width" type="number" min="480" max="2400" value="1200"></label><label>Chart height<input id="audio-spectrum-height" type="number" min="240" max="1200" value="420"></label></div><p class="audio-help">Create a frequency-spectrum chart from the selected audio.</p>';
+ else if(id==='audio-joiner')html=fileInput(true)+'<div class="audio-options"><label>Gap between files (milliseconds)<input id="audio-join-gap" type="number" min="0" max="5000" value="0" step="10"></label><label>Crossfade duration (milliseconds)<input id="audio-join-fade" type="number" min="0" max="3000" value="0" step="10"></label></div><p class="audio-help">Join multiple audio files in selection order, optionally adding silence or a short crossfade between clips.</p>';
+ else if(id==='audio-metadata-editor')html+='<div class="audio-options"><label>Title<input id="audio-tag-title" placeholder="Track title"></label><label>Artist<input id="audio-tag-artist" placeholder="Artist"></label><label>Album<input id="audio-tag-album" placeholder="Album"></label><label>Year<input id="audio-tag-year" placeholder="2026"></label><label>Comment<input id="audio-tag-comment" placeholder="Comment"></label></div><p class="audio-help">Write standard RIFF INFO fields into a WAV file. The audio is re-exported as WAV with the details you enter.</p>';
+ else if(id==='audio-to-base64')html+='<div class="audio-options"><label>Base64 output<select id="audio-base64-mode"><option value="data">Data URL (includes MIME type)</option><option value="raw">Base64 only</option></select></label></div><p class="audio-help">Convert the original audio file bytes to Base64 text without changing the audio.</p>';
  container.innerHTML=html;
  if(id==='audio-volume-changer')$(container,'#audio-volume').addEventListener('input',e=>{$(container,'#audio-volume-value').textContent=e.target.value+'%'});
  const sliders=[['audio-pitch','audio-pitch-value',v=>(Number(v)>0?'+':'')+v],['audio-bass','audio-bass-value',v=>v+' dB'],['audio-mid','audio-mid-value',v=>v+' dB'],['audio-treble','audio-treble-value',v=>v+' dB'],['audio-noise-threshold','audio-noise-threshold-value',v=>'−'+Math.abs(v)+' dB'],['audio-noise-reduction','audio-noise-reduction-value',v=>v+'%'],['audio-target','audio-target-value',v=>'−'+Math.abs(v)+' dBFS'],['audio-silence-threshold','audio-silence-threshold-value',v=>'−'+Math.abs(v)+' dB']];
@@ -150,18 +160,121 @@ function clipList(clips){
  const box=document.createElement('div');box.className='audio-split-results';
  clips.forEach((clip,i)=>{const blob=wavBlob(clip),url=URL.createObjectURL(blob),row=document.createElement('div');row.className='audio-split-row';const label=document.createElement('span');label.textContent='Part '+String(i+1).padStart(2,'0')+' · '+clip.duration.toFixed(2)+' seconds';const link=document.createElement('a');link.href=url;link.download='audio-part-'+String(i+1).padStart(2,'0')+'.wav';link.textContent='Download WAV';link.className='secondary-btn';row.append(label,link);box.append(row)});return box
 }
+function convertChannelCount(source,count){
+ if(![1,2].includes(count))throw new Error('Choose mono or stereo output.');
+ if(count===source.numberOfChannels)return source;
+ const ctx=context();try{const out=makeBuffer(ctx,count,source.length,source.sampleRate);
+  if(count===1){for(let i=0;i<source.length;i++){let sum=0;for(let c=0;c<source.numberOfChannels;c++)sum+=source.getChannelData(c)[i];out.getChannelData(0)[i]=sum/source.numberOfChannels}}
+  else{for(let c=0;c<2;c++){const src=source.getChannelData(Math.min(c,source.numberOfChannels-1)),dest=out.getChannelData(c);dest.set(src)}}
+  return out
+ }finally{ctx.close().catch(()=>{})}
+}
+function joinBuffersAdvanced(buffers,gapMs,crossfadeMs){
+ if(buffers.length<2)throw new Error('Choose at least two audio files to join.');
+ if(!Number.isFinite(gapMs)||gapMs<0||gapMs>5000||!Number.isFinite(crossfadeMs)||crossfadeMs<0||crossfadeMs>3000)throw new Error('Gap must be 0–5000 ms and crossfade 0–3000 ms.');
+ if(gapMs>0&&crossfadeMs>0)throw new Error('Choose either a gap or a crossfade, not both.');
+ const rate=Math.max(...buffers.map(b=>b.sampleRate)),channels=Math.min(2,Math.max(...buffers.map(b=>b.numberOfChannels))),normalized=buffers.map(b=>({b,len:Math.ceil(b.length*rate/b.sampleRate)})),gap=Math.floor(gapMs*rate/1000),fade=Math.floor(crossfadeMs*rate/1000);
+ let total=0;for(let i=0;i<normalized.length;i++){const n=normalized[i].len;if(i)total+=n-(fade?Math.min(fade,n,normalized[i-1].len):0)+(gap);else total=n}
+ const ctx=context();try{const out=makeBuffer(ctx,channels,total,rate);let cursor=0;
+  for(let k=0;k<normalized.length;k++){const {b,len}=normalized[k],prev=k?Math.min(fade,len,normalized[k-1].len):0;if(k&&gap){cursor+=gap}
+   for(let c=0;c<channels;c++){const src=b.getChannelData(Math.min(c,b.numberOfChannels-1)),dest=out.getChannelData(c);for(let i=0;i<len;i++){const p=i*b.sampleRate/rate,lo=Math.floor(p),hi=Math.min(b.length-1,lo+1),f=p-lo,val=src[lo]*(1-f)+src[hi]*f;if(i<prev){const t=(i+1)/(prev+1),pos=cursor-prev+i;dest[pos]=dest[pos]*(1-t)+val*t}else dest[cursor+i-prev]=val}}
+   cursor+=len-prev;
+  }
+  return out
+ }finally{ctx.close().catch(()=>{})}
+}
+function fftMagnitudes(buffer,limit=8192){
+ const n0=Math.min(limit,buffer.length),n=2**Math.floor(Math.log2(n0));if(n<32)throw new Error('Audio is too short for frequency analysis.');
+ const input=new Float64Array(n),re=new Float64Array(n),im=new Float64Array(n),offset=Math.max(0,Math.floor((buffer.length-n)/2));
+ for(let i=0;i<n;i++){let v=0;for(let c=0;c<buffer.numberOfChannels;c++)v+=buffer.getChannelData(c)[offset+i];v/=buffer.numberOfChannels;input[i]=v*(.5-.5*Math.cos(2*Math.PI*i/(n-1)))}
+ re.set(input);
+ for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){[re[i],re[j]]=[re[j],re[i]]}}
+ for(let len=2;len<=n;len<<=1){const angle=-2*Math.PI/len,wlenR=Math.cos(angle),wlenI=Math.sin(angle);for(let i=0;i<n;i+=len){let wr=1,wi=0;for(let j=0;j<len/2;j++){const u=i+j,v=i+j+len/2,vr=re[v]*wr-im[v]*wi,vi=re[v]*wi+im[v]*wr;re[v]=re[u]-vr;im[v]=im[u]-vi;re[u]+=vr;im[u]+=vi;const next=wr*wlenR-wi*wlenI;wi=wr*wlenI+wi*wlenR;wr=next}}}
+ const mags=new Float64Array(n/2);for(let i=0;i<n/2;i++)mags[i]=Math.hypot(re[i],im[i])/(n/2);
+ return {magnitudes:mags,size:n,sampleRate:buffer.sampleRate,binHz:buffer.sampleRate/n};
+}
+function frequencyPeaks(buffer,count=10){
+ const {magnitudes,size,binHz}=fftMagnitudes(buffer),peaks=[];
+ for(let i=2;i<magnitudes.length-1;i++){const hz=i*binHz;if(hz<20||hz>20000)continue;const m=magnitudes[i];if(m>magnitudes[i-1]&&m>=magnitudes[i+1])peaks.push({hz,m})}
+ peaks.sort((a,b)=>b.m-a.m);
+ return peaks.slice(0,Math.max(1,Math.min(20,count))).map(p=>({frequency:p.hz,magnitude:p.m,db:20*Math.log10(Math.max(1e-10,p.m))}));
+}
+function spectrumCanvas(buffer,width,height){
+ const {magnitudes,binHz}=fftMagnitudes(buffer),w=Math.max(480,Math.min(2400,Math.round(width)||1200)),h=Math.max(240,Math.min(1200,Math.round(height)||420)),canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const c=canvas.getContext('2d'),left=62,right=22,top=25,bottom=48,plotW=w-left-right,plotH=h-top-bottom,maxDb=-10,minDb=-100;
+ c.fillStyle='#ffffff';c.fillRect(0,0,w,h);c.font='12px Arial';c.strokeStyle='#e6f4f1';c.fillStyle='#5f6368';c.lineWidth=1;
+ for(let db=-100;db<=-10;db+=15){const y=top+(maxDb-db)/(maxDb-minDb)*plotH;c.beginPath();c.moveTo(left,y);c.lineTo(w-right,y);c.stroke();c.fillText(db+' dB',8,y+4)}
+ const marks=[20,50,100,200,500,1000,2000,5000,10000,20000],freqMax=Math.min(20000,buffer.sampleRate/2);
+ for(const hz of marks){if(hz>freqMax)continue;const x=left+Math.log(hz/20)/Math.log(freqMax/20)*plotW;c.beginPath();c.moveTo(x,top);c.lineTo(x,h-top-bottom);c.stroke();c.fillText(hz>=1000?(hz/1000)+'k':String(hz),x-10,h-17)}
+ c.beginPath();c.strokeStyle='#128C7E';c.lineWidth=2;
+ for(let x=0;x<plotW;x++){const hz=20*Math.pow(freqMax/20,x/Math.max(1,plotW-1)),idx=Math.min(magnitudes.length-1,Math.max(1,Math.round(hz/binHz))),db=Math.max(minDb,Math.min(maxDb,20*Math.log10(Math.max(1e-10,magnitudes[idx])))),y=top+(maxDb-db)/(maxDb-minDb)*plotH;if(x===0)c.moveTo(left+x,y);else c.lineTo(left+x,y)}
+ c.stroke();c.fillStyle='#202124';c.fillText('Frequency (Hz)',w/2-38,h-3);
+ return canvas;
+}
+async function visualizerPreview(file){
+ const wrapper=document.createElement('div');wrapper.className='audio-visualizer-result';
+ const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';audio.src=URL.createObjectURL(file);
+ const canvas=document.createElement('canvas');canvas.className='audio-visualizer-canvas';canvas.width=1000;canvas.height=280;
+ const controls=document.createElement('div');controls.className='audio-visualizer-actions';
+ const snapshot=document.createElement('button');snapshot.type='button';snapshot.className='secondary-btn';snapshot.textContent='Save visualization PNG';
+ const note=document.createElement('p');note.className='audio-help';note.textContent='Press play to start the live visualization. Audio remains in this tab.';
+ controls.append(snapshot);wrapper.append(audio,canvas,controls,note);
+ let ctx=null,source=null,analyser=null,frame=0;
+ const draw=()=>{if(!analyser)return;const data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data);const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;c.fillStyle='#101d1b';c.fillRect(0,0,w,h);const bars=64,step=Math.max(1,Math.floor(data.length/bars)),gap=3,bw=(w-gap*(bars-1))/bars;
+  for(let i=0;i<bars;i++){let sum=0;for(let j=0;j<step;j++)sum+=data[i*step+j]||0;const v=sum/step/255,bh=Math.max(2,v*(h-28));c.fillStyle='#128C7E';c.fillRect(i*(bw+gap),h-bh,bw,bh)}frame=requestAnimationFrame(draw)};
+ audio.addEventListener('play',async()=>{try{if(!ctx){const C=window.AudioContext||window.webkitAudioContext;ctx=new C();analyser=ctx.createAnalyser();analyser.fftSize=2048;source=ctx.createMediaElementSource(audio);source.connect(analyser);analyser.connect(ctx.destination)}await ctx.resume();if(!frame)draw()}catch(e){note.textContent=e.message||'Live visualization is not available in this browser.'}});
+ audio.addEventListener('pause',()=>{if(frame){cancelAnimationFrame(frame);frame=0}});
+ audio.addEventListener('ended',()=>{if(frame){cancelAnimationFrame(frame);frame=0}});
+ snapshot.addEventListener('click',()=>canvas.toBlob(blob=>{if(!blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='audio-visualizer.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)},'image/png'));
+ return wrapper;
+}
+async function wavMetadataBlob(buffer,fields){
+ const base=wavBlob(buffer),src=new Uint8Array(await base.arrayBuffer()),chunks=[];
+ const enc=new TextEncoder(),put=(s)=>Array.from(s).map(c=>c.charCodeAt(0));
+ const tags=[['INAM','title'],['IART','artist'],['IPRD','album'],['ICRD','year'],['ICMT','comment']];
+ for(const [id,key] of tags){const value=String(fields[key]||'').trim();if(!value)continue;const bytes=enc.encode(value+'\0'),size=bytes.length,pad=size%2?[0]:[];chunks.push(...put(id),size&255,(size>>>8)&255,(size>>>16)&255,(size>>>24)&255,...bytes,...pad)}
+ const info=[...put('INFO'),...chunks],listSize=info.length,list=[...put('LIST'),listSize&255,(listSize>>>8)&255,(listSize>>>16)&255,(listSize>>>24)&255,...info],out=new Uint8Array(src.length+list.length);out.set(src);out.set(list,src.length);
+ const view=new DataView(out.buffer);view.setUint32(4,out.length-8,true);return new Blob([out],{type:'audio/wav'});
+}
+async function fileBase64(file,mode){
+ if(file.size>25*1024*1024)throw new Error('For performance, Base64 conversion is limited to 25 MB per file.');
+ const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read this audio file.'));reader.readAsDataURL(file)});
+ return mode==='raw'?data.slice(data.indexOf(',')+1):data;
+}
 async function run(tool,api){
  const id=tool.slug,input=document.querySelector('#audio-files'),files=[...(input?.files||[])];
  if(id==='audio-recorder'){api.setStatus('Use Start recording, then Stop recording to create your audio file.');return}
- if(!files.length)throw new Error(id==='audio-merger'?'Choose at least two audio files.':'Choose an audio file first.');
- if(id==='audio-merger'&&files.length<2)throw new Error('Choose at least two audio files.');
- if(id==='audio-merger'){const buffers=[];for(const file of files)buffers.push(await decode(file));const merged=mergeBuffers(buffers);api.showResult(wavBlob(merged),'merged-audio.wav',files.length+' files joined · '+merged.duration.toFixed(2)+' seconds');return}
+ if(id==='audio-extractor'){
+  const file=document.querySelector('#audio-video-file')?.files?.[0];if(!file)throw new Error('Choose a video file first.');
+  if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)throw new Error('This browser does not support audio-track recording.');const mime=['audio/webm;codecs=opus','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime)throw new Error('No supported compressed audio encoder is available in this browser.');
+  const video=document.createElement('video'),url=URL.createObjectURL(file);video.preload='auto';video.src=url;video.muted=false;
+  try{await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(new Error('This video format cannot be decoded by your browser.'))});if(!video.captureStream&&!video.mozCaptureStream)throw new Error('Video audio extraction is not supported by this browser.');
+   const capture=(video.captureStream||video.mozCaptureStream).call(video),tracks=capture.getAudioTracks();if(!tracks.length)throw new Error('No audio track was found in this video.');
+   const stream=new MediaStream(tracks),chunks=[],recorder=new MediaRecorder(stream,{mimeType:mime});
+   const done=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};recorder.onerror=e=>reject(e.error||new Error('Audio extraction failed.'));recorder.onstop=()=>resolve(new Blob(chunks,{type:mime.split(';')[0]}))});
+   recorder.start(250);const playbackDone=new Promise(resolve=>{video.onended=resolve;video.onerror=resolve});await video.play();await playbackDone;if(recorder.state!=='inactive')recorder.stop();const blob=await done;if(!blob.size)throw new Error('No audio data could be extracted.');const ext=mime.startsWith('audio/ogg')?'ogg':'webm';api.showResult(blob,'extracted-audio.'+ext,'Audio track extracted from '+file.name);
+  }finally{video.pause();URL.revokeObjectURL(url)}
+  return;
+ }
+ if(!files.length)throw new Error(id==='audio-merger'||id==='audio-joiner'?'Choose at least two audio files.':'Choose an audio file first.');
+ if(id==='audio-to-base64'){const text=await fileBase64(files[0],$('#audio-base64-mode')?.value);api.showResult(text,'audio-base64.txt','Base64 output · '+files[0].size.toLocaleString()+' source bytes');return}
+ if(['audio-merger','audio-joiner'].includes(id)&&files.length<2)throw new Error('Choose at least two audio files.');
+ if(id==='audio-merger'||id==='audio-joiner'){const buffers=[];for(const file of files)buffers.push(await decode(file));const merged=id==='audio-joiner'?joinBuffersAdvanced(buffers,Number($('#audio-join-gap').value),Number($('#audio-join-fade').value)):mergeBuffers(buffers);api.showResult(wavBlob(merged),id==='audio-joiner'?'joined-audio.wav':'merged-audio.wav',files.length+' files joined · '+merged.duration.toFixed(2)+' seconds');return}
  const file=files[0],buffer=await decode(file);
- if(id==='audio-converter'&&$('#audio-format')?.value!=='wav'){const mime=$('#audio-format').value,ext=mime.startsWith('audio/ogg')?'ogg':'webm',blob=await encodeCompressed(buffer,mime,128000);api.showResult(blob,'converted-audio.'+ext,'Compressed audio conversion completed.');return}
- if(id==='audio-compressor'){const mime=$('#audio-format')?.value;if(!mime)throw new Error('No compressed audio encoder is available in this browser. Use Audio Converter for WAV output.');const bitrate=Number($('#audio-bitrate').value)||96000,blob=await encodeCompressed(buffer,mime,bitrate),ext=mime.startsWith('audio/ogg')?'ogg':'webm';api.showResult(blob,'compressed-audio.'+ext,'Opus encoding · '+Math.round(bitrate/1000)+' kbps · '+formatBytes(blob.size));return}
- if(id==='audio-metadata-viewer'){api.showResult(metadata(file,buffer),'audio-metadata.txt','Audio properties · '+formatBytes(file.size));return}
- if(id==='audio-waveform-generator'){const blob=await waveform(buffer,Number($('#audio-wave-width').value),Number($('#audio-wave-height').value));if(!blob)throw new Error('Could not create a PNG waveform in this browser.');api.showResult(blob,'audio-waveform.png','Waveform image · '+buffer.duration.toFixed(2)+' seconds');return}
- if(id==='audio-splitter'){const clips=splitBuffer(buffer,Number($('#audio-split-length').value),Number($('#audio-split-limit').value));api.showResult(clipList(clips),'','Split into '+clips.length+' WAV clips');return}
+ if(id==='audio-visualizer'){api.showResult(await visualizerPreview(file),'','Live audio visualizer');return}
+ if(id==='audio-frequency-analyzer'){const peaks=frequencyPeaks(buffer,Number($('#audio-frequency-count').value)||10);const output=['Frequency analysis · '+file.name,'Resolution: '+(buffer.sampleRate/fftMagnitudes(buffer).size).toFixed(2)+' Hz per bin','','Rank | Frequency (Hz) | Level (dBFS)','-----|---------------|-----------',...peaks.map((p,i)=>String(i+1).padStart(2,'0')+' | '+p.frequency.toFixed(2)+' | '+p.db.toFixed(2))].join('\n');api.showResult(output,'frequency-analysis.txt',peaks.length+' frequency peaks found');return}
+ if(id==='audio-spectrum-analyzer'){const canvas=spectrumCanvas(buffer,Number($('#audio-spectrum-width').value),Number($('#audio-spectrum-height').value));const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Could not create a spectrum image.');api.showResult(blob,'audio-spectrum.png','Frequency spectrum · '+file.name);return}
+ if(['stereo-to-mono-converter','mono-to-stereo-converter','audio-channel-converter'].includes(id)){
+  let count=id==='stereo-to-mono-converter'?1:id==='mono-to-stereo-converter'?2:Number($('#audio-channel-count').value);
+  if(id==='stereo-to-mono-converter'&&buffer.numberOfChannels!==2)throw new Error('This file is not stereo. Choose a file with exactly two channels.');
+  if(id==='mono-to-stereo-converter'&&buffer.numberOfChannels!==1)throw new Error('This file is not mono. Choose a file with exactly one channel.');
+  const out=convertChannelCount(buffer,count);api.showResult(wavBlob(out),count===1?'mono-audio.wav':'stereo-audio.wav','Converted to '+(count===1?'mono':'stereo')+' · WAV PCM 16-bit');return;
+ }
+ if(id==='audio-metadata-editor'){
+  const fields={title:$('#audio-tag-title').value,artist:$('#audio-tag-artist').value,album:$('#audio-tag-album').value,year:$('#audio-tag-year').value,comment:$('#audio-tag-comment').value};
+  if(fields.year&&!/^\d{4}$/.test(fields.year))throw new Error('Enter a four-digit year or leave it blank.');
+  const blob=await wavMetadataBlob(buffer,fields);api.showResult(blob,'audio-with-metadata.wav','WAV exported with RIFF INFO metadata. Not all players display every field.');return;
+ }
  let output=buffer,name='processed-audio.wav',meta='';
  if(id==='audio-cutter'){const start=Number($('#audio-start').value||0),endValue=$('#audio-end').value,end=endValue===''?buffer.duration:Number(endValue);if(start<0||end>buffer.duration||end<=start)throw new Error('Enter a valid range between 0 and '+buffer.duration.toFixed(2)+' seconds.');output=trimBuffer(buffer,start,end);name='audio-clip.wav'}
  else if(id==='audio-trimmer'){const start=Number($('#audio-trim-start').value||0),tail=Number($('#audio-trim-end').value||0),end=buffer.duration-tail;if(start<0||tail<0||start>=end)throw new Error('Start and end trims must leave some audio.');output=trimBuffer(buffer,start,end);name='trimmed-audio.wav';meta=(start+tail).toFixed(2)+' seconds removed'}
@@ -198,5 +311,5 @@ function bindRecorder(api){
  });
  stop.addEventListener('click',()=>{if(activeRecorder&&activeRecorder.state!=='inactive')activeRecorder.stop();else{cleanup();start.disabled=false;stop.disabled=true}});
 }
-window.RUVSAudio={supports,render,run,_test:{wavBlob,trimBuffer,speedBuffer,gainBuffer,mergeBuffers,formatBytes,reverseBuffer,pitchBuffer,equalizeBuffer,noiseGateBuffer,fadeBuffer,normalizeBuffer,removeSilenceBuffer,loopBuffer,splitBuffer}};
+window.RUVSAudio={supports,render,run,_test:{wavBlob,trimBuffer,speedBuffer,gainBuffer,mergeBuffers,formatBytes,reverseBuffer,pitchBuffer,equalizeBuffer,noiseGateBuffer,fadeBuffer,normalizeBuffer,removeSilenceBuffer,loopBuffer,splitBuffer,convertChannelCount,joinBuffersAdvanced,fftMagnitudes,frequencyPeaks,wavMetadataBlob}};
 })();

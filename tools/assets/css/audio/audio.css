@@ -26,3 +26,13 @@
 .audio-options input[type=range]{min-height:24px}
 .audio-options input[type=number]{font-variant-numeric:tabular-nums}
 @media(max-width:520px){.audio-split-row{align-items:flex-start;flex-direction:column}.audio-split-row a{width:100%}}
+
+.audio-analysis-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.audio-analysis-summary>div{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.audio-visualizer-result{display:grid;gap:14px;width:100%}
+.audio-visualizer-result audio{width:100%}
+.audio-visualizer-canvas{display:block;width:100%;height:auto;aspect-ratio:25/7;border-radius:14px;background:#101d1b;border:1px solid var(--line)}
+.audio-visualizer-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.audio-tag-note{padding:10px 12px;border-radius:11px;background:var(--teal-soft);color:var(--teal);font-size:12px}
+.audio-spectrum-preview{display:block;max-width:100%;height:auto;border-radius:12px}
+@media(max-width:560px){.audio-analysis-summary{grid-template-columns:1fr}.audio-visualizer-actions button{width:100%}}
