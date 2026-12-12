@@ -1,0 +1,7 @@
+(()=>{'use strict';
+const grades=[{min:90,grade:'A+'},{min:80,grade:'A'},{min:70,grade:'B'},{min:60,grade:'C'},{min:50,grade:'D'},{min:0,grade:'F'}];
+function getGrade(pct){if(pct<0)throw Error('Percentage cannot be negative.');return grades.find(g=>pct>=g.min).grade}
+function render(tool,root){root.innerHTML='<label class="field-label">Percentage score (%)<input id="grade-score" type="number" min="0" step="any" value="86"></label><p class="calc-help">Grade bands used: A+ ≥ 90%, A ≥ 80%, B ≥ 70%, C ≥ 60%, D ≥ 50%, F below 50%. Schools and universities may use different grading scales.</p>'}
+function run(tool,api){const pct=Number(document.querySelector('#grade-score').value);if(!Number.isFinite(pct)||pct<0)throw Error('Enter a valid non-negative percentage.');const grade=getGrade(pct);api.showResult('GRADE CALCULATION\nPercentage score: '+pct+'%\nEstimated grade: '+grade+'\n\nGrade bands in this calculator:\nA+: 90% and above\nA: 80–89.99%\nB: 70–79.99%\nC: 60–69.99%\nD: 50–59.99%\nF: below 50%\n\nYour institution may use a different scale.','grade-calculation.txt','Estimated grade: '+grade)}
+window.RUVSCalculatorTools=window.RUVSCalculatorTools||{};window.RUVSCalculatorTools['grade-calculator']={render,run,_test:{getGrade,grades}};
+})();
