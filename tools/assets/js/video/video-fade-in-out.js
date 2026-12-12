@@ -1,0 +1,1 @@
+(()=>{'use strict';function render(t,r){window.RUVSVideoCore.render(t,r)}function run(t,a){return window.RUVSVideoCore.run('video-fade-in-out',a)}window.RUVSVideoTools=window.RUVSVideoTools||{};window.RUVSVideoTools['video-fade-in-out']={render,run}})();

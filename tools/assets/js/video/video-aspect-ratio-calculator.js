@@ -1,0 +1,1 @@
+(()=>{'use strict';function render(t,r){window.RUVSVideoCore.render(t,r)}function run(t,a){return window.RUVSVideoCore.run('video-aspect-ratio-calculator',a)}window.RUVSVideoTools=window.RUVSVideoTools||{};window.RUVSVideoTools['video-aspect-ratio-calculator']={render,run}})();
