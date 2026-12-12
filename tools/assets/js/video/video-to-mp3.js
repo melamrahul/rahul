@@ -1,0 +1,1 @@
+(()=>{'use strict';function render(t,r){window.RUVSVideoCore.render(t,r)}function run(t,a){return window.RUVSVideoCore.run('video-to-mp3',a)}window.RUVSVideoTools=window.RUVSVideoTools||{};window.RUVSVideoTools['video-to-mp3']={render,run}})();

@@ -1,0 +1,1 @@
+(()=>{'use strict';function render(t,r){window.RUVSVideoCore.render(t,r)}function run(t,a){return window.RUVSVideoCore.run('video-cutter',a)}window.RUVSVideoTools=window.RUVSVideoTools||{};window.RUVSVideoTools['video-cutter']={render,run}})();
