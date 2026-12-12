@@ -1,0 +1,8 @@
+(()=>{'use strict';
+const units={deg:{label:'Degree (°)',factor:Math.PI/180},rad:{label:'Radian (rad)',factor:1},grad:{label:'Gradian (gon)',factor:Math.PI/200},turn:{label:'Turn (rotation)',factor:2*Math.PI},arcmin:{label:'Arcminute (′)',factor:Math.PI/10800},arcsec:{label:'Arcsecond (″)',factor:Math.PI/648000}};
+function calculate(value,from,to){if(!Number.isFinite(value))throw Error('Enter a valid angle.');if(!units[from]||!units[to])throw Error('Choose valid angle units.');return value*units[from].factor/units[to].factor}
+function options(selected){return Object.entries(units).map(([k,v])=>'<option value="'+k+'"'+(k===selected?' selected':'')+'>'+v.label+'</option>').join('')}
+function render(tool,root){root.innerHTML='<div class="calc-form"><label class="field-label">Angle<input id="angle-value" type="number" step="any" value="180"></label><label class="field-label">From<select id="angle-from">'+options('deg')+'</select></label><label class="field-label">To<select id="angle-to">'+options('rad')+'</select></label></div><p class="calc-help">Convert angles between degrees, radians, gradians, turns, arcminutes and arcseconds.</p>'}
+function run(tool,api){const v=Number(document.querySelector('#angle-value').value),a=document.querySelector('#angle-from').value,b=document.querySelector('#angle-to').value;if(!Number.isFinite(v))throw Error('Enter a valid angle.');const x=calculate(v,a,b),r=Number(x.toPrecision(12));api.showResult('ANGLE CONVERSION\n'+v+' '+a+' = '+r+' '+b,'angle-conversion.txt','Converted angle: '+r+' '+b)}
+window.RUVSCalculatorTools=window.RUVSCalculatorTools||{};window.RUVSCalculatorTools['angle-converter']={render,run,_test:{calculate,units}};
+})();
