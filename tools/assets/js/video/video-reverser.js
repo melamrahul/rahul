@@ -1,1 +1,1 @@
-(()=>{'use strict';function render(t,r){window.RUVSVideoCore.render(t,r)}function run(t,a){return window.RUVSVideoCore.run('video-reverser',a)}window.RUVSVideoTools=window.RUVSVideoTools||{};window.RUVSVideoTools['video-reverser']={render,run}})();
+(()=>{'use strict';function render(t,r){window.RuvsVideoCore.render(t,r)}function run(t,a){return window.RuvsVideoCore.run('video-reverser',a)}window.RuvsVideoTools=window.RuvsVideoTools||{};window.RuvsVideoTools['video-reverser']={render,run}})();

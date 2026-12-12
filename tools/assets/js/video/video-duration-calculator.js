@@ -1,1 +1,1 @@
-(()=>{'use strict';function render(t,r){window.RUVSVideoCore.render(t,r)}function run(t,a){return window.RUVSVideoCore.run('video-duration-calculator',a)}window.RUVSVideoTools=window.RUVSVideoTools||{};window.RUVSVideoTools['video-duration-calculator']={render,run}})();
+(()=>{'use strict';function render(t,r){window.RuvsVideoCore.render(t,r)}function run(t,a){return window.RuvsVideoCore.run('video-duration-calculator',a)}window.RuvsVideoTools=window.RuvsVideoTools||{};window.RuvsVideoTools['video-duration-calculator']={render,run}})();

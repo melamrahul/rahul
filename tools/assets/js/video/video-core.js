@@ -37,5 +37,5 @@ if(id==='video-audio-replacer')throw Error('Replacing an audio track is not enab
 if(['video-loop-maker','video-fade-in-out'].includes(id))throw Error('This effect is not enabled yet.');
 if(['video-compressor','video-converter','video-cutter','video-trimmer','video-resizer','video-rotator','video-flipper','video-watermark','video-subtitle-adder','video-grayscale-converter','video-brightness-adjuster','video-contrast-adjuster','video-aspect-ratio-converter','video-frame-rate-converter','video-metadata-remover','video-audio-remover','video-mute-tool','video-speed-changer'].includes(id)){const b=await recordVideo(f,opts,api);return save(api,b,'ruvs-video.webm','Re-encoded locally as WebM. Verify playback and audio after export.')}
 throw Error('This operation is not implemented yet.')}
-window.RUVSVideoCore={render,run};
+window.RuvsVideoCore={render,run};
 })();

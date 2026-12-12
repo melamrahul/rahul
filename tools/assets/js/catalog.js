@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const data=window.RUVS_DATA||{categories:[],guides:[]},$=s=>document.querySelector(s),isGuides=document.body.dataset.catalog==='guides';
+const data=window.Ruvs_DATA||{categories:[],guides:[]},$=s=>document.querySelector(s),isGuides=document.body.dataset.catalog==='guides';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const categories=data.categories||[],allTools=categories.flatMap(c=>c.tools||[]);
 const findTool=guide=>(guide.related||[]).map(x=>allTools.find(t=>t.url===x.url)).find(Boolean)||allTools.find(t=>t.category===guide.category)||allTools[0];

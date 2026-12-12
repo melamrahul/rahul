@@ -82,5 +82,5 @@ case'text-statistics-analyzer':{let w=words(s),uniq=new Set(w.map(x=>x.toLowerCa
 default:throw Error('This text operation is not implemented yet.')}
 api.showResult(out,id+'.txt','Processed '+s.length+' input characters');
 }
-window.RUVSTextCore={run};
+window.RuvsTextCore={run};
 })();

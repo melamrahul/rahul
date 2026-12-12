@@ -1,7 +1,7 @@
 (()=>{'use strict';
-const C=()=>window.RUVSAudioCore;
+const C=()=>window.RuvsAudioCore;
 function render(tool,root){root.innerHTML='<div class="white-noise-options"><label class="field-label">Duration (seconds)<input id="white-duration" type="number" min="0.1" max="180" step="0.1" value="10"></label><label class="field-label">Level (%)<input id="white-level" type="number" min="1" max="100" value="30"></label><label class="field-label">Channels<select id="white-channels"><option value="1">Mono</option><option value="2">Stereo</option></select></label><label class="field-label">Sample rate<select id="white-rate"><option>44100</option><option selected>48000</option></select></label></div><p class="audio-tool-note">Generate unfiltered white noise with a flat average power spectrum. Use a lower level to avoid an unexpectedly loud output.</p>'}
 function generate(n,amp){const out=new Float32Array(n);for(let i=0;i<n;i++)out[i]=(Math.random()*2-1)*amp;return out}
 function run(tool,api){const d=Number(document.querySelector('#white-duration').value),amp=Number(document.querySelector('#white-level').value)/100,ch=Number(document.querySelector('#white-channels').value),sr=Number(document.querySelector('#white-rate').value);if(!(d>=.1&&d<=180))throw Error('Duration must be between 0.1 and 180 seconds.');if(!(amp>=.01&&amp<=1))throw Error('Level must be between 1% and 100%.');const n=Math.round(d*sr);if(n*ch*2>300*1024*1024)throw Error('The requested WAV would be too large.');const channels=Array.from({length:ch},()=>generate(n,amp)),blob=C().wavBlobFromChannels(channels,sr);api.showResult(blob,'white-noise.wav','White noise · '+d+' seconds · '+ch+' channel(s)')}
-window.RUVSAudioTools=window.RUVSAudioTools||{};window.RUVSAudioTools['audio-white-noise-generator']={render,run,_test:{generate}};
+window.RuvsAudioTools=window.RuvsAudioTools||{};window.RuvsAudioTools['audio-white-noise-generator']={render,run,_test:{generate}};
 })();

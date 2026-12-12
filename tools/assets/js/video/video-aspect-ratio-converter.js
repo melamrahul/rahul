@@ -1,1 +1,1 @@
-(()=>{'use strict';function render(t,r){window.RUVSVideoCore.render(t,r)}function run(t,a){return window.RUVSVideoCore.run('video-aspect-ratio-converter',a)}window.RUVSVideoTools=window.RUVSVideoTools||{};window.RUVSVideoTools['video-aspect-ratio-converter']={render,run}})();
+(()=>{'use strict';function render(t,r){window.RuvsVideoCore.render(t,r)}function run(t,a){return window.RuvsVideoCore.run('video-aspect-ratio-converter',a)}window.RuvsVideoTools=window.RuvsVideoTools||{};window.RuvsVideoTools['video-aspect-ratio-converter']={render,run}})();

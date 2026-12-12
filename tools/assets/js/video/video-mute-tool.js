@@ -1,1 +1,1 @@
-(()=>{'use strict';function render(t,r){window.RUVSVideoCore.render(t,r)}function run(t,a){return window.RUVSVideoCore.run('video-mute-tool',a)}window.RUVSVideoTools=window.RUVSVideoTools||{};window.RUVSVideoTools['video-mute-tool']={render,run}})();
+(()=>{'use strict';function render(t,r){window.RuvsVideoCore.render(t,r)}function run(t,a){return window.RuvsVideoCore.run('video-mute-tool',a)}window.RuvsVideoTools=window.RuvsVideoTools||{};window.RuvsVideoTools['video-mute-tool']={render,run}})();

@@ -1,1 +1,1 @@
-(()=>{'use strict';function render(t,r){window.RUVSVideoCore.render(t,r)}function run(t,a){return window.RUVSVideoCore.run('video-contrast-adjuster',a)}window.RUVSVideoTools=window.RUVSVideoTools||{};window.RUVSVideoTools['video-contrast-adjuster']={render,run}})();
+(()=>{'use strict';function render(t,r){window.RuvsVideoCore.render(t,r)}function run(t,a){return window.RuvsVideoCore.run('video-contrast-adjuster',a)}window.RuvsVideoTools=window.RuvsVideoTools||{};window.RuvsVideoTools['video-contrast-adjuster']={render,run}})();

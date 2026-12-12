@@ -7,5 +7,5 @@ function seconds(s){if(!Number.isFinite(s)||s<0)return'—';const t=Math.round(s
 async function mediaDuration(file){return new Promise((resolve,reject)=>{const audio=document.createElement('audio'),url=URL.createObjectURL(file);audio.preload='metadata';audio.onloadedmetadata=()=>{const d=audio.duration;URL.revokeObjectURL(url);Number.isFinite(d)?resolve(d):reject(Error('The audio duration could not be read.'))};audio.onerror=()=>{URL.revokeObjectURL(url);reject(Error('The audio metadata could not be read by this browser.'))};audio.src=url})}
 function fileMarkup(label){return '<label class="field-label">'+(label||'Choose audio file')+'<input class="file-input" id="audio-tool-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm"></label>'}
 function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
-window.RUVSAudioCore={audioContext,decodeFile,wavBlobFromChannels,bufferToWav,seconds,mediaDuration,fileMarkup,clamp};
+window.RuvsAudioCore={audioContext,decodeFile,wavBlobFromChannels,bufferToWav,seconds,mediaDuration,fileMarkup,clamp};
 })();

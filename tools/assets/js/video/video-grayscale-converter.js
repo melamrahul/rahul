@@ -1,1 +1,1 @@
-(()=>{'use strict';function render(t,r){window.RUVSVideoCore.render(t,r)}function run(t,a){return window.RUVSVideoCore.run('video-grayscale-converter',a)}window.RUVSVideoTools=window.RUVSVideoTools||{};window.RUVSVideoTools['video-grayscale-converter']={render,run}})();
+(()=>{'use strict';function render(t,r){window.RuvsVideoCore.render(t,r)}function run(t,a){return window.RuvsVideoCore.run('video-grayscale-converter',a)}window.RuvsVideoTools=window.RuvsVideoTools||{};window.RuvsVideoTools['video-grayscale-converter']={render,run}})();

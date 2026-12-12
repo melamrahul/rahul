@@ -2,5 +2,5 @@
 function factorial(n){if(!Number.isInteger(n)||n<0||n>1000)throw Error('Enter a whole number from 0 to 1,000.');let result=1n;for(let i=2n;i<=BigInt(n);i++)result*=i;return result}
 function render(tool,root){root.innerHTML='<label class="field-label">Non-negative integer (n)<input id="factorial-value" type="number" min="0" max="1000" step="1" value="10"></label><p class="calc-help">Calculate n! = n × (n − 1) × … × 2 × 1. By definition, 0! = 1. Exact integer arithmetic is used.</p>'}
 function run(tool,api){const raw=document.querySelector('#factorial-value').value;if(!/^\d+$/.test(raw))throw Error('Enter a non-negative whole number.');const n=Number(raw),value=factorial(n),s=value.toString();api.showResult('FACTORIAL CALCULATION\nn = '+n+'\nn! = '+n+'!\n\nResult:\n'+s+'\n\nNumber of digits: '+s.length,'factorial-calculation.txt',n+'! calculated · '+s.length+' digits')}
-window.RUVSCalculatorTools=window.RUVSCalculatorTools||{};window.RUVSCalculatorTools['factorial-calculator']={render,run,_test:{factorial}};
+window.RuvsCalculatorTools=window.RuvsCalculatorTools||{};window.RuvsCalculatorTools['factorial-calculator']={render,run,_test:{factorial}};
 })();

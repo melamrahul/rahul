@@ -1,6 +1,6 @@
 (()=>{'use strict';
-const C=()=>window.RUVSAudioCore;
+const C=()=>window.RuvsAudioCore;
 function render(tool,root){root.innerHTML=C().fileMarkup('Choose audio file')+'<p class="audio-tool-note">Measure peak level, RMS level and clipped sample count for the selected audio.</p>'}
 async function run(tool,api){const file=document.querySelector('#audio-tool-file')?.files?.[0];if(!file)throw Error('Choose an audio file first.');const b=await C().decodeFile(file);let peak=0,sum=0,count=0,clipped=0;const per=[];for(let c=0;c<b.numberOfChannels;c++){const a=b.getChannelData(c);let cp=0,ss=0,cc=0;for(const x of a){const v=Math.abs(x);cp=Math.max(cp,v);ss+=x*x;if(v>=.999)cc++}const rms=Math.sqrt(ss/a.length);peak=Math.max(peak,cp);sum+=ss;count+=a.length;clipped+=cc;per.push('Channel '+(c+1)+': peak '+(cp?(20*Math.log10(cp)).toFixed(2):'-∞')+' dBFS · RMS '+(rms?(20*Math.log10(rms)).toFixed(2):'-∞')+' dBFS · clipped '+cc.toLocaleString())}const rms=Math.sqrt(sum/count),lines=['AUDIO VOLUME METER','File: '+file.name,'Duration: '+C().seconds(b.duration),'Sample rate: '+b.sampleRate.toLocaleString()+' Hz','Channels: '+b.numberOfChannels,'','Overall peak: '+(peak?(20*Math.log10(peak)).toFixed(2):'-∞')+' dBFS','Overall RMS: '+(rms?(20*Math.log10(rms)).toFixed(2):'-∞')+' dBFS','Samples at or above 0.999: '+clipped.toLocaleString(),'','Per-channel results:',...per];api.showResult(lines.join('\n'),'audio-volume-meter.txt','Measured '+b.duration.toFixed(2)+' seconds of audio')}
-window.RUVSAudioTools=window.RUVSAudioTools||{};window.RUVSAudioTools['audio-volume-meter']={render,run};
+window.RuvsAudioTools=window.RuvsAudioTools||{};window.RuvsAudioTools['audio-volume-meter']={render,run};
 })();
