@@ -1,0 +1,77 @@
+
+name: Standardize RUVS Branding
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  replace-branding:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Replace RUVS with Ruvs
+        shell: bash
+        run: |
+          find . \
+            -type d \( \
+              -name '.git' -o \
+              -name '.github' -o \
+              -name 'node_modules' -o \
+              -name 'vendor' -o \
+              -name 'dist' -o \
+              -name 'build' \
+            \) -prune -o \
+            -type f \( \
+              -name '*.html' -o \
+              -name '*.htm' -o \
+              -name '*.css' -o \
+              -name '*.js' -o \
+              -name '*.mjs' -o \
+              -name '*.cjs' -o \
+              -name '*.ts' -o \
+              -name '*.tsx' -o \
+              -name '*.jsx' -o \
+              -name '*.json' -o \
+              -name '*.xml' -o \
+              -name '*.txt' -o \
+              -name '*.md' -o \
+              -name '*.php' -o \
+              -name '*.go' -o \
+              -name '*.py' -o \
+              -name '*.yml' -o \
+              -name '*.yaml' -o \
+              -name '*.svg' -o \
+              -name '*.sql' -o \
+              -name '*.sh' -o \
+              -name '*.conf' -o \
+              -name '*.webmanifest' \
+            \) -print0 |
+          while IFS= read -r -d '' file; do
+            if grep -Iq 'RUVS' "$file"; then
+              sed -i 's/RUVS/Ruvs/g' "$file"
+              echo "Updated: $file"
+            fi
+          done
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update"
+            git push
+            echo "Successfully committed all changes."
+          else
+            echo "No changes detected."
+          fi
