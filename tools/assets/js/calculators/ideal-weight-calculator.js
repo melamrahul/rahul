@@ -1,0 +1,6 @@
+(()=>{'use strict';
+function calculate(heightCm){if(!(heightCm>0&&heightCm<=300))throw Error('Enter a height greater than zero and no more than 300 cm.');const h=heightCm/100,min=18.5*h*h,max=24.9*h*h;return{min,max,mid:(min+max)/2,heightCm}}
+function render(tool,root){root.innerHTML='<label class="field-label">Height (cm)<input id="ideal-height" type="number" min="1" max="300" step="any" value="175"></label><p class="calc-help">Estimates a broad adult weight range corresponding to a BMI of 18.5–24.9. This is a screening reference, not a personalized target; BMI has limitations and is not suitable for everyone.</p>'}
+function run(tool,api){const h=Number(document.querySelector('#ideal-height').value);if(!Number.isFinite(h))throw Error('Enter a valid height.');const x=calculate(h),f=n=>Number(n.toFixed(1));api.showResult('REFERENCE WEIGHT RANGE\nHeight: '+h+' cm\nBMI reference: 18.5–24.9\nEstimated weight range: '+f(x.min)+'–'+f(x.max)+' kg\nRange midpoint: '+f(x.mid)+' kg\n\nThis is a general adult BMI-based reference, not a medical recommendation.','ideal-weight-range.txt','Reference range: '+f(x.min)+'–'+f(x.max)+' kg')}
+window.RUVSCalculatorTools=window.RUVSCalculatorTools||{};window.RUVSCalculatorTools['ideal-weight-calculator']={render,run,_test:{calculate}};
+})();
