@@ -1,0 +1,234 @@
+/* Feedback form (loaded on the first tap). A card in the middle of the screen on every device, the page blurred behind,
+   Biscuit greeting on the first step and sitting on the card's top edge on the second. Every colour is a variable, so
+   dark mode only swaps the variables. Selectors are a little longer than usual on purpose: the theme's own button and
+   input rules must not leak in. The font is the site's own (inherited). */
+.ssy-fb{--fb-c:#fff;--fb-ink:#0d1724;--fb-ink-2:#2b3646;--fb-mut:#5b6675;--fb-ln:#dbe3ee;--fb-fld:#f4f7fb;--fb-blue:#007fff;--fb-blue-d:#0062c4;--fb-soft:#eaf4ff;
+  --fb-btn:#007fff;--fb-btn-lo:#006ee0;--fb-btn-bd:#0063c9;--fb-err:#cf2f28;--fb-scrim:rgba(13,23,36,.42);--fb-sb:#c6d0dc;--fb-sb-h:#a3b0c2;
+  --fb-shadow:0 30px 70px -24px rgba(13,40,80,.45),0 0 0 1px rgba(13,40,80,.05);--fb-ease:cubic-bezier(.2,.8,.2,1);
+  position:fixed;left:0;right:0;top:0;height:100%;z-index:100010;display:flex;align-items:center;justify-content:center;padding:0 24px;
+  font-family:inherit;font-size:15px;line-height:1.45;color:var(--fb-ink);-webkit-text-size-adjust:100%;text-align:left}
+html[data-theme="dark"] .ssy-fb{--fb-c:#161d27;--fb-ink:#e6ebf2;--fb-ink-2:#c9d2de;--fb-mut:#97a3b4;--fb-ln:#2a3545;--fb-fld:#1b2430;--fb-blue:#2f8fff;--fb-blue-d:#6db3ff;--fb-soft:rgba(77,163,255,.14);
+  --fb-btn:#2f8fff;--fb-btn-lo:#2580ea;--fb-btn-bd:#1b6fd0;--fb-err:#ff7a70;--fb-scrim:rgba(0,0,0,.6);--fb-sb:#3a475a;--fb-sb-h:#506178;
+  --fb-shadow:0 30px 70px -24px rgba(0,0,0,.85),0 0 0 1px #2a3545}
+.ssy-fb[hidden],.ssy-fb [hidden]{display:none!important}
+.ssy-fb *,.ssy-fb *::before,.ssy-fb *::after{box-sizing:border-box}
+.ssy-fb svg{display:block;flex:none}
+html.ssy-fb-shown,html.ssy-fb-shown body{overflow:hidden}
+html.ssy-fb-shown body{padding-right:var(--ssy-fb-sbw,0px)}
+
+.ssy-fb .ssy-fb__scrim{position:absolute;inset:0;background:var(--fb-scrim);opacity:0;transition:opacity .28s ease;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.ssy-fb.is-on .ssy-fb__scrim{opacity:1}
+
+/* the card */
+.ssy-fb .ssy-fb__card{position:relative;display:flex;flex-direction:column;width:min(470px,100%);max-height:calc(100% - 110px);margin-top:36px;padding:26px;
+  border-radius:26px;background:var(--fb-c);color:var(--fb-ink);box-shadow:var(--fb-shadow);outline:none;
+  opacity:0;transform:translateY(16px) scale(.97);transition:opacity .24s ease,transform .38s var(--fb-ease)}
+.ssy-fb.is-on .ssy-fb__card{opacity:1;transform:none}
+.ssy-fb .ssy-fb__card.is-drop{box-shadow:var(--fb-shadow),inset 0 0 0 3px var(--fb-blue)}
+.ssy-fb .ssy-fb__body{display:flex;flex-direction:column;gap:14px;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  margin:0 -4px;padding:2px 4px;scrollbar-width:thin;scrollbar-color:var(--fb-sb) transparent}
+.ssy-fb .ssy-fb__body>*{flex-shrink:0}
+.ssy-fb .ssy-fb__body::-webkit-scrollbar,.ssy-fb .ssy-fb__area::-webkit-scrollbar{width:10px;height:10px;background:transparent}
+.ssy-fb .ssy-fb__body::-webkit-scrollbar-thumb,.ssy-fb .ssy-fb__area::-webkit-scrollbar-thumb{background:var(--fb-sb);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+.ssy-fb .ssy-fb__body::-webkit-scrollbar-thumb:hover,.ssy-fb .ssy-fb__area::-webkit-scrollbar-thumb:hover{background-color:var(--fb-sb-h)}
+.ssy-fb .ssy-fb__body::-webkit-scrollbar-track,.ssy-fb .ssy-fb__area::-webkit-scrollbar-track,.ssy-fb .ssy-fb__body::-webkit-scrollbar-corner,.ssy-fb .ssy-fb__area::-webkit-scrollbar-corner{background:transparent}
+.ssy-fb .ssy-fb__body::-webkit-scrollbar-button,.ssy-fb .ssy-fb__area::-webkit-scrollbar-button{display:none;width:0;height:0}
+
+/* round Back and Close buttons: the same size, the same distance from the edges, on one line with the chosen choice */
+.ssy-fb .ssy-fb__rnd{width:36px;height:36px;margin:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:var(--fb-fld);color:var(--fb-mut);
+  cursor:pointer;box-shadow:none;transition:background-color .15s ease,color .15s ease}
+.ssy-fb .ssy-fb__rnd svg{width:17px;height:17px}
+.ssy-fb .ssy-fb__rnd:hover,.ssy-fb .ssy-fb__rnd:focus{background:var(--fb-soft);color:var(--fb-blue-d)}
+.ssy-fb .ssy-fb__rnd:focus-visible{outline:2px solid var(--fb-blue);outline-offset:2px}
+.ssy-fb .ssy-fb__x{position:absolute;top:14px;right:14px;z-index:2}
+.ssy-fb .ssy-fb__top{display:none;position:absolute;top:14px;left:14px;right:14px;height:36px;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:10px;z-index:1}
+.ssy-fb .is-s2 .ssy-fb__top{display:grid}
+.ssy-fb .ssy-fb__pill{justify-self:center;display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 12px;border-radius:999px;background:var(--fb-soft);color:var(--fb-blue-d);
+  font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden}
+.ssy-fb .ssy-fb__pill-ic svg{width:16px;height:16px}
+.ssy-fb .ssy-fb__pill-t{overflow:hidden;text-overflow:ellipsis}
+.ssy-fb .is-s2 .ssy-fb__s2{margin-top:36px}
+
+/* Biscuit */
+.ssy-fb svg.ssy-fb__pup{overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ssy-fb .ssy-fb__perch{display:none;position:absolute;right:70px;top:-50px;width:66px;height:57px;z-index:3}
+.ssy-fb .ssy-fb__perch svg{--walk:44px;width:66px;height:57px}
+.ssy-fb.has-pup .is-s2 .ssy-fb__perch{display:block}
+.ssy-fb .ssy-fb__big,.ssy-fb .ssy-fb__donepup{display:block;width:150px;height:130px;flex:none}
+.ssy-fb .ssy-fb__big svg,.ssy-fb .ssy-fb__donepup svg{--walk:30px;width:100%;height:100%}
+.ssy-fb:not(.has-pup) .ssy-fb__big{height:8px}
+.ssy-fb:not(.has-pup) .ssy-fb__donepup{display:none}
+
+/* step 1: greeting + four choices */
+.ssy-fb .ssy-fb__hello{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 38px;margin-top:-4px}
+.ssy-fb .ssy-fb__bubble{position:relative;max-width:270px;margin:0;padding:10px 16px;border-radius:18px;background:var(--fb-fld);color:var(--fb-ink);
+  font-size:17px;font-weight:700;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+.ssy-fb .ssy-fb__bubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;margin-left:-7px;background:var(--fb-fld);transform:rotate(45deg);border-radius:2px}
+.ssy-fb .ssy-fb__bubble.is-pop{animation:ssyFbPop .4s cubic-bezier(.3,1.5,.5,1)}
+.ssy-fb .ssy-fb__tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ssy-fb .ssy-fb__tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;width:100%;min-height:108px;margin:0;padding:16px 8px;
+  border:1.5px solid var(--fb-ln);border-radius:18px;background:var(--fb-c);color:var(--fb-ink);font:inherit;text-align:center;cursor:pointer;box-shadow:none;
+  transition:border-color .15s ease,background-color .15s ease,transform .2s var(--fb-ease)}
+.ssy-fb .ssy-fb__tile:hover,.ssy-fb .ssy-fb__tile:focus{border-color:var(--fb-blue);background:var(--fb-soft);color:var(--fb-ink)}
+.ssy-fb .ssy-fb__tile:focus-visible{outline:2px solid var(--fb-blue);outline-offset:2px}
+.ssy-fb .ssy-fb__tile:active{transform:scale(.97)}
+.ssy-fb .ssy-fb__tile b{display:block;font-size:14.5px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.ssy-fb .ssy-fb__ti{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--fb-fld)}
+.ssy-fb .ssy-fb__ti svg{width:22px;height:22px}
+.ssy-fb .is-download{color:#e0703a}.ssy-fb .is-bug{color:#d9534f}.ssy-fb .is-idea{color:#e0a400}.ssy-fb .is-other{color:var(--fb-blue)}
+.ssy-fb .ssy-fb__pill-ic{color:inherit}
+
+/* step 2 */
+.ssy-fb .ssy-fb__about{margin:0;padding:8px 12px;border-radius:12px;background:var(--fb-fld);font-size:13px;font-weight:600;color:var(--fb-ink-2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ssy-fb .ssy-fb__lab{display:block;font-size:13.5px;font-weight:700;color:var(--fb-ink)}
+.ssy-fb .ssy-fb__lab small{font-size:13px;font-weight:500;color:var(--fb-mut)}
+.ssy-fb .ssy-fb__s2 .ssy-fb__area,.ssy-fb .ssy-fb__s2 .ssy-fb__in{display:block;width:100%;max-width:none;margin:0;padding:13px 14px;border:1.5px solid transparent;border-radius:16px;
+  background:var(--fb-fld);color:var(--fb-ink);font:inherit;font-size:16px;line-height:1.45;box-shadow:none;outline:0;-webkit-appearance:none;appearance:none;
+  transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease}
+.ssy-fb .ssy-fb__s2 .ssy-fb__area{min-height:112px;max-height:200px;resize:none;overflow-y:auto;overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:var(--fb-sb) transparent}
+.ssy-fb .ssy-fb__s2 .ssy-fb__area::placeholder,.ssy-fb .ssy-fb__s2 .ssy-fb__in::placeholder{color:var(--fb-mut);opacity:.85}
+.ssy-fb .ssy-fb__s2 .ssy-fb__area:focus,.ssy-fb .ssy-fb__s2 .ssy-fb__in:focus{border-color:var(--fb-blue);box-shadow:0 0 0 4px var(--fb-soft);background:var(--fb-c);color:var(--fb-ink)}
+.ssy-fb .ssy-fb__s2 [aria-invalid="true"]{border-color:var(--fb-err)}
+.ssy-fb .ssy-fb__err{margin:0;font-size:13px;font-weight:600;line-height:1.35;color:var(--fb-err)}
+.ssy-fb .ssy-fb__err:not(:empty){margin-top:6px}
+.ssy-fb .ssy-fb__err:empty{display:none}
+
+/* three screenshot boxes */
+.ssy-fb .ssy-fb__shots{display:flex;flex-direction:column;gap:8px}
+.ssy-fb .ssy-fb__slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ssy-fb .ssy-fb__slot{position:relative;height:76px;border-radius:14px}
+.ssy-fb .ssy-fb__add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:100%;margin:0;padding:0;border:1.5px dashed var(--fb-ln);
+  border-radius:14px;background:var(--fb-fld);color:var(--fb-mut);font:inherit;font-size:12.5px;font-weight:600;line-height:1;cursor:pointer;box-shadow:none;
+  transition:border-color .15s ease,color .15s ease,background-color .15s ease}
+.ssy-fb .ssy-fb__add svg{width:22px;height:22px}
+.ssy-fb .ssy-fb__add:hover,.ssy-fb .ssy-fb__add:focus{border-color:var(--fb-blue);color:var(--fb-blue-d);background:var(--fb-soft)}
+.ssy-fb .ssy-fb__add:focus-visible{outline:2px solid var(--fb-blue);outline-offset:2px}
+.ssy-fb .ssy-fb__slot.has img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.ssy-fb .ssy-fb__slot.has{background:var(--fb-fld);box-shadow:inset 0 0 0 1px var(--fb-ln)}
+.ssy-fb .ssy-fb__rm{position:absolute;top:-9px;right:-9px;width:30px;height:30px;margin:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--fb-c);cursor:pointer;z-index:1;box-shadow:none}
+.ssy-fb .ssy-fb__rm::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--fb-ink);box-shadow:0 0 0 2px var(--fb-c)}
+.ssy-fb .ssy-fb__rm svg{position:relative;width:12px;height:12px}
+.ssy-fb .ssy-fb__rm:hover,.ssy-fb .ssy-fb__rm:focus{background:transparent;color:var(--fb-c)}
+.ssy-fb .ssy-fb__slot.is-busy{display:grid;place-items:center;background:var(--fb-fld);border:1.5px dashed var(--fb-ln)}
+.ssy-fb .ssy-fb__spin{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--fb-mut);border-right-color:transparent;animation:ssyFbSpin .7s linear infinite}
+.ssy-fb .ssy-fb__file{position:absolute!important;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
+
+/* how urgent */
+.ssy-fb .ssy-fb__urg,.ssy-fb .ssy-fb__rate{display:flex;flex-direction:column;gap:8px}
+.ssy-fb .ssy-fb__seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ssy-fb .ssy-fb__seg button{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;margin:0;padding:0 6px;border:1.5px solid var(--fb-ln);border-radius:12px;
+  background:var(--fb-c);color:var(--fb-ink);font:inherit;font-size:13.5px;font-weight:600;line-height:1;cursor:pointer;box-shadow:none;white-space:nowrap;overflow:hidden}
+.ssy-fb .ssy-fb__seg button:hover,.ssy-fb .ssy-fb__seg button:focus{background:var(--fb-c);color:var(--fb-ink);border-color:var(--fb-blue)}
+.ssy-fb .ssy-fb__seg button:focus-visible{outline:2px solid var(--fb-blue);outline-offset:2px}
+.ssy-fb .ssy-fb__seg i{width:9px;height:9px;border-radius:50%;flex:none}
+.ssy-fb .ssy-fb__seg [data-u="low"] i{background:#2fb35a}.ssy-fb .ssy-fb__seg [data-u="normal"] i{background:var(--fb-blue)}.ssy-fb .ssy-fb__seg [data-u="urgent"] i{background:#ff5a4e}
+.ssy-fb .ssy-fb__seg [data-u="low"][aria-pressed="true"]{border-color:#2fb35a;background:rgba(47,179,90,.1)}
+.ssy-fb .ssy-fb__seg [data-u="normal"][aria-pressed="true"]{border-color:var(--fb-blue);background:var(--fb-soft)}
+.ssy-fb .ssy-fb__seg [data-u="urgent"][aria-pressed="true"]{border-color:#ff5a4e;background:rgba(255,90,78,.1)}
+
+/* stars */
+.ssy-fb .ssy-fb__rate{gap:6px}
+.ssy-fb .ssy-fb__stars{display:flex;justify-content:center;gap:4px}
+.ssy-fb .ssy-fb__stars button{width:40px;height:40px;margin:0;padding:4px;border:0;border-radius:10px;background:none;color:var(--fb-ln);cursor:pointer;box-shadow:none;transition:transform .15s ease,color .15s ease}
+.ssy-fb .ssy-fb__stars button svg{width:100%;height:100%}
+.ssy-fb .ssy-fb__stars button:hover,.ssy-fb .ssy-fb__stars button:focus{background:none;color:var(--fb-ln)}
+.ssy-fb .ssy-fb__stars button.on,.ssy-fb .ssy-fb__stars button.on:hover,.ssy-fb .ssy-fb__stars button.on:focus{color:#ffb020}
+.ssy-fb .ssy-fb__stars button:focus-visible{outline:2px solid var(--fb-blue);outline-offset:1px}
+@media (hover:hover){.ssy-fb .ssy-fb__stars button:hover{transform:scale(1.12)}}
+.ssy-fb .ssy-fb__ratelbl{margin:0;min-height:18px;text-align:center;font-size:13.5px;font-weight:600;color:var(--fb-mut)}
+
+/* email */
+.ssy-fb .ssy-fb__link{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:0;padding:4px 0;border:0;background:none;color:var(--fb-blue-d);
+  font:inherit;font-size:14px;font-weight:600;line-height:1.3;cursor:pointer;box-shadow:none;text-align:left}
+.ssy-fb .ssy-fb__link svg{width:16px;height:16px}
+.ssy-fb .ssy-fb__link:hover,.ssy-fb .ssy-fb__link:focus{background:none;color:var(--fb-blue-d);text-decoration:underline;text-underline-offset:3px}
+
+/* the required tick */
+.ssy-fb .ssy-fb__agree{position:relative;display:flex;gap:11px;align-items:flex-start;margin:0;padding:12px 13px;border-radius:14px;background:var(--fb-fld);
+  font-size:13.5px;font-weight:400;line-height:1.45;color:var(--fb-ink-2);cursor:pointer}
+.ssy-fb .ssy-fb__ck{position:absolute;left:13px;top:13px;width:20px;height:20px;margin:0;opacity:0;cursor:pointer}
+.ssy-fb .ssy-fb__box{position:relative;flex:none;width:20px;height:20px;margin-top:1px;border-radius:6px;border:2px solid var(--fb-mut);background:var(--fb-c);transition:background-color .15s ease,border-color .15s ease}
+.ssy-fb .ssy-fb__ck:checked+.ssy-fb__box{background:var(--fb-btn);border-color:var(--fb-btn)}
+.ssy-fb .ssy-fb__ck:checked+.ssy-fb__box::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}
+.ssy-fb .ssy-fb__ck:focus-visible+.ssy-fb__box{outline:2px solid var(--fb-blue);outline-offset:2px}
+.ssy-fb .ssy-fb__ck[aria-invalid="true"]+.ssy-fb__box{border-color:var(--fb-err)}
+
+/* honeypot: off-screen for people, still in the form for bots */
+.ssy-fb .ssy-fb__hp{position:absolute!important;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.ssy-fb .ssy-fb__alert{margin:0;padding:11px 13px;border-radius:12px;font-size:14px;font-weight:600;color:var(--fb-err);background:rgba(207,47,40,.08);box-shadow:inset 0 0 0 1px rgba(207,47,40,.22)}
+
+/* Submit: the same button as "Download now" on the YouTube page (flat and solid, big rounded corners, bold label, no glow),
+   in the site's blue. While sending, a small spinner takes the label's place and the button keeps its size. */
+.ssy-fb .ssy-fb__btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin:0;padding:0 20px;border:0;border-radius:17px;
+  background:var(--fb-btn);color:#fff;font:inherit;font-size:17px;font-weight:800;line-height:1.2;letter-spacing:-.01em;text-transform:none;cursor:pointer;box-shadow:none;
+  transition:transform .2s cubic-bezier(.32,.72,0,1),background-color .2s ease}
+.ssy-fb .ssy-fb__btn:focus{background:var(--fb-btn);color:#fff}
+@media (hover:hover){.ssy-fb .ssy-fb__btn:hover{background:var(--fb-btn-lo);color:#fff}}
+.ssy-fb .ssy-fb__btn:active{transform:scale(.97);background:var(--fb-btn-bd)}
+.ssy-fb .ssy-fb__btn:focus-visible{outline:3px solid var(--fb-soft);outline-offset:2px}
+.ssy-fb .ssy-fb__btn.is-busy,.ssy-fb .ssy-fb__btn:disabled{pointer-events:none;cursor:progress;opacity:1;background:var(--fb-btn);color:#fff}
+.ssy-fb .ssy-fb__bspin{width:22px;height:22px;flex:none;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:ssyFbSpin .7s linear infinite}
+.ssy-fb .ssy-fb__sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* thank you */
+.ssy-fb .ssy-fb__done{align-items:center;text-align:center;gap:10px;padding-top:4px}
+.ssy-fb .ssy-fb__done .ssy-fb__h{margin:0;padding:0;font-size:21px;font-weight:700;line-height:1.2;color:var(--fb-ink);outline:none}
+.ssy-fb .ssy-fb__done p{margin:0 0 6px;max-width:30ch;font-size:14.5px;color:var(--fb-mut)}
+
+.ssy-fb .is-shake{animation:ssyFbShake .4s}
+@keyframes ssyFbShake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes ssyFbPop{from{opacity:0;transform:translateY(6px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes ssyFbSpin{to{transform:rotate(360deg)}}
+
+/* phones: compact, so the whole second step fits on the screen without scrolling, with the same Submit button */
+@media (max-width:600px){
+  .ssy-fb{padding:0 14px}
+  .ssy-fb .ssy-fb__card{width:100%;max-height:calc(100% - 96px);padding:20px 16px 16px}
+  .ssy-fb .ssy-fb__body{gap:12px}
+  .ssy-fb .is-s2 .ssy-fb__s2{margin-top:42px}
+  .ssy-fb .ssy-fb__s2 .ssy-fb__area{min-height:86px;max-height:150px}
+  .ssy-fb .ssy-fb__slot{height:62px}
+  .ssy-fb .ssy-fb__add svg{width:20px;height:20px}
+  .ssy-fb .ssy-fb__agree{padding:10px 12px;font-size:13px}
+  .ssy-fb .ssy-fb__ck{left:12px;top:11px}
+  .ssy-fb .ssy-fb__seg button{height:40px}
+  .ssy-fb .ssy-fb__btn{min-height:54px;border-radius:16px}
+}
+/* narrow phones */
+@media (max-width:359px){
+  .ssy-fb{padding:0 10px}
+  .ssy-fb .ssy-fb__card{padding:18px 12px 14px}
+  .ssy-fb .ssy-fb__hello{padding:0 30px}
+  .ssy-fb .ssy-fb__bubble{font-size:16px}
+  .ssy-fb .ssy-fb__tile{min-height:100px;padding:14px 6px}
+  .ssy-fb .ssy-fb__tile b{font-size:13.5px}
+  .ssy-fb .ssy-fb__seg button{font-size:12.5px;gap:5px}
+  .ssy-fb .ssy-fb__stars button{width:36px;height:36px}
+  .ssy-fb .ssy-fb__perch{right:60px}
+}
+/* short screens (small phones, phones held sideways, or the keyboard open): smaller Biscuit, less space */
+@media (max-height:700px){
+  .ssy-fb .ssy-fb__big{width:120px;height:104px}
+  .ssy-fb .ssy-fb__tile{min-height:92px;padding:12px 6px;gap:7px}
+  .ssy-fb .ssy-fb__ti{width:42px;height:42px}
+}
+@media (max-height:560px){
+  .ssy-fb .ssy-fb__card{max-height:calc(100% - 70px);margin-top:28px}
+  .ssy-fb .ssy-fb__big{width:96px;height:83px}
+  .ssy-fb .ssy-fb__tile{min-height:0;flex-direction:row;padding:10px;gap:9px;text-align:left;justify-content:flex-start}
+  .ssy-fb .ssy-fb__ti{width:34px;height:34px;border-radius:11px}
+  .ssy-fb .ssy-fb__ti svg{width:19px;height:19px}
+}
+.ssy-fb.is-short .ssy-fb__card{max-height:calc(100% - 24px);margin-top:0}
+.ssy-fb.is-short .ssy-fb__perch,.ssy-fb.is-short .ssy-fb__hello .ssy-fb__big{display:none!important}
+@media (max-height:430px){
+  .ssy-fb .ssy-fb__card{max-height:calc(100% - 20px);margin-top:0}
+  .ssy-fb .ssy-fb__perch,.ssy-fb .ssy-fb__big{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .ssy-fb .ssy-fb__card,.ssy-fb .ssy-fb__scrim{transition:opacity .01ms}
+  .ssy-fb .ssy-fb__card{transform:none}
+  .ssy-fb .ssy-fb__bubble.is-pop,.ssy-fb .is-shake{animation:none}
+  .ssy-fb svg.ssy-fb__pup,.ssy-fb svg.ssy-fb__pup *{animation:none!important}
+}
